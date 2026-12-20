@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>ManhwaPrime</title>
+<meta name="claude:search" content="ManhwaPrime es una app de lectura de manhwa y manga con datos de ejemplo. Permite explorar series por género, guardar favoritos en la biblioteca, leer capítulos en tira vertical, reclamar monedas con un check-in diario y probar la suscripción VIP. Diseño oscuro y dorado pensado para móvil, parecido a Webtoon o Tapas.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1f8;--card:#fff;--ink:#1b1428;--mute:#6d6482;--line:#ddd6ea;--gold:#b97a00;--goldbg:#f5b942;--on-gold:#2a1a00;--nav:#ffffffee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14101f;--card:#211a33;--ink:#f1ecfa;--mute:#a79bc0;--line:#352c4d;--gold:#f5b942;--nav:#14101fee}}
+:root[data-theme="dark"]{--bg:#14101f;--card:#211a33;--ink:#f1ecfa;--mute:#a79bc0;--line:#352c4d;--gold:#f5b942;--nav:#14101fee}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Bricolage Grotesque",system-ui,-apple-system,Segoe UI,sans-serif;max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:84px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px}
+.logo{font-size:24px;font-weight:800;letter-spacing:-.5px}.logo b{color:var(--gold)}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:700;font-size:14px}
+.search{margin:6px 16px 12px}
+.search input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px}
+.chip{flex:none;padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:500}
+.chip.on{background:var(--goldbg);color:var(--on-gold);border-color:var(--goldbg);font-weight:700}
+h2{font-size:18px;font-weight:700;margin:18px 16px 10px}
+.hero{margin:4px 16px;border-radius:18px;min-height:220px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;cursor:pointer;position:relative;overflow:hidden}
+.hero h1{font-size:30px;line-height:1.05;font-weight:800;text-shadow:0 2px 12px #0006}
+.hero p{opacity:.92;margin:6px 0 12px;max-width:34ch;text-shadow:0 1px 8px #0008}
+.btn{background:var(--goldbg);color:var(--on-gold);font-weight:700;padding:10px 18px;border-radius:10px;display:inline-block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.row{display:flex;gap:12px;overflow-x:auto;padding:0 16px 4px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:0 16px}
+.s{flex:none;width:136px;text-align:left}.grid .s{width:auto}
+.cover{aspect-ratio:3/4;border-radius:12px;padding:10px;display:flex;align-items:flex-end;color:#fff;font-weight:800;font-size:16px;line-height:1.1;text-shadow:0 2px 8px #0009;position:relative}
+.tag{position:absolute;top:8px;left:8px;background:var(--goldbg);color:var(--on-gold);font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;text-shadow:none}
+.s small{display:block;color:var(--mute);margin-top:6px}
+.s span{font-weight:700;display:block;margin-top:2px}
+.empty{margin:30px 16px;padding:24px;border:1px dashed var(--line);border-radius:14px;color:var(--mute);text-align:center}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:var(--nav);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;padding:8px 0;color:var(--mute);font-weight:500;font-size:13px}
+nav button.on{color:var(--gold);font-weight:800}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:10;overflow-y:auto;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top,0px)}
+.sheet[hidden]{display:none}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;position:sticky;top:0;background:var(--nav);backdrop-filter:blur(10px);z-index:2}
+.det{display:flex;gap:14px;padding:8px 16px}.det .cover{width:120px;flex:none}
+.det h1{font-size:24px;line-height:1.1;font-weight:800}.det p{color:var(--mute);margin-top:6px}
+.acts{display:flex;gap:10px;padding:12px 16px}
+.ch{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 32px);margin:0 16px;padding:13px 0;border-bottom:1px solid var(--line);text-align:left}
+.ch em{font-style:normal;color:var(--mute);font-size:13px}
+.ch .lk{color:var(--gold);font-weight:700}
+.panel{min-height:78vh;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;color:#fff;font-weight:800;font-size:22px;text-shadow:0 2px 10px #0007}
+.panel i{display:block;font-style:normal;font-weight:500;font-size:14px;opacity:.85;margin-top:8px}
+.bar{position:fixed;top:0;left:0;height:3px;background:var(--goldbg);z-index:20;width:0}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0 16px}
+.day{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 0;text-align:center;font-weight:700}
+.day small{display:block;color:var(--mute);font-weight:500}
+.day.done{background:var(--goldbg);color:var(--on-gold);border-color:var(--goldbg)}.day.done small{color:var(--on-gold)}
+.box{margin:12px 16px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.box ul{margin:8px 0 14px 18px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:30;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="logo">Manhwa<b>Prime</b></div><div class="pill" id="coins"></div></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div class="sheet" id="sheet" hidden></div>
+<div class="bar" id="bar"></div>
+<script>
+const S=[
+{id:1,t:"Sombra del Rey Caído",g:"Acción",a:"Ilkyung Han",c:["#3b1d6e","#e0527a"],r:4.8,n:42,d:"Un guardia olvidado hereda la corona de un reino que ya no existe."},
+{id:2,t:"Academia de los Mil Magos",g:"Fantasía",a:"Mina Seo",c:["#0f4c81","#7be0d6"],r:4.6,n:35,d:"Nadie sabe por qué la alumna sin magia es la única que oye a los libros."},
+{id:3,t:"Cazador de Nivel Cero",g:"Acción",a:"Dae Park",c:["#1b1b2f","#f5b942"],r:4.7,n:58,d:"Sin habilidades ni equipo, solo le queda aprender de cada derrota."},
+{id:4,t:"Corazón de Neón",g:"Romance",a:"Yuna Choi",c:["#a1124f","#ff9acb"],r:4.5,n:27,d:"Dos rivales de una agencia de idols fingen salir para salvar su debut."},
+{id:5,t:"La Heredera Villana",g:"Romance",a:"Hana Lim",c:["#4b2a5e","#f2a65a"],r:4.9,n:64,d:"Despierta como la villana de una novela y decide reescribir el final."},
+{id:6,t:"Ramen en el Fin del Mundo",g:"Comedia",a:"Jun Oh",c:["#8a2c0d","#ffd166"],r:4.4,n:19,d:"El último puesto de ramen abre cada noche en la frontera del apocalipsis."},
+{id:7,t:"Rey del Dojo",g:"Acción",a:"Taek Moon",c:["#0b3d2e","#9be564"],r:4.3,n:31,d:"Un conserje con pasado secreto entrena al peor equipo de artes marciales."},
+{id:8,t:"Luna de Cristal",g:"Fantasía",a:"Sora Kwon",c:["#1d2b64","#c3a6ff"],r:4.6,n:23,d:"Cada noche la luna se rompe y alguien debe volver a unir los pedazos."}];
+const G=["Todos","Acción","Fantasía","Romance","Comedia"];
+let mem={fav:[],coins:20,vip:false,open:[],ci:{n:0,last:""},seen:{}};
+let st=mem;
+try{const x=localStorage.getItem("mp");if(x)st=Object.assign(mem,JSON.parse(x))}catch(e){}
+const save=()=>{try{localStorage.setItem("mp",JSON.stringify(st))}catch(e){}};
+let tab="home",genre="Todos",q="";
+const $=s=>document.querySelector(s),today=()=>new Date().toISOString().slice(0,10);
+const cov=s=>`linear-gradient(160deg,${s.c[0]},${s.c[1]})`;
+function card(s){return `<button class="s" data-s="${s.id}"><div class="cover" style="background:${cov(s)}">${s.t}${s.n>50?'<div class="tag">Top</div>':''}</div><span>${s.t}</span><small>${s.g} · ★ ${s.r}</small></button>`}
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),1800)}
+function head(){$("#coins").textContent=(st.vip?"VIP · ":"")+st.coins+" monedas"}
+function view(){
+ head();
+ $("#nav").innerHTML=[["home","Inicio"],["lib","Biblioteca"],["ci","Check-in"],["vip","VIP"]].map(([k,l])=>`<button data-t="${k}" class="${tab==k?"on":""}">${l}</button>`).join("");
+ let h="";
+ if(tab=="home"){
+  const f=S[4];
+  const list=S.filter(s=>(genre=="Todos"||s.g==genre)&&s.t.toLowerCase().includes(q.toLowerCase()));
+  h=`<div class="search"><input id="q" placeholder="Buscar un título" value="${q}"></div>
+  <div class="chips">${G.map(g=>`<button class="chip ${g==genre?"on":""}" data-g="${g}">${g}</button>`).join("")}</div>`;
+  if(!q&&genre=="Todos")h+=`<div class="hero" data-s="${f.id}" style="background:${cov(f)}"><h1>${f.t}</h1><p>${f.d}</p><span class="btn" style="align-self:flex-start">Leer capítulo 1</span></div>
+  <h2>Lo más leído</h2><div class="row">${[...S].sort((a,b)=>b.n-a.n).slice(0,5).map(card).join("")}</div><h2>Todas las series</h2>`;
+  h+=list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty">No hay series con ese filtro. Prueba otro género o borra la búsqueda.</div>`;
+ }
+ if(tab=="lib"){
+  const l=S.filter(s=>st.fav.includes(s.id));
+  h=`<h2>Tu biblioteca</h2>`+(l.length?`<div class="grid">${l.map(card).join("")}</div>`:`<div class="empty">Aún no guardaste series. Abre una y toca Guardar.</div>`);
+ }
+ if(tab=="ci"){
+  const done=st.ci.last==today();
+  h=`<h2>Check-in diario</h2><div class="days">${[1,2,3,4,5,6,7].map(d=>`<div class="day ${d<=st.ci.n?"done":""}"><small>Día</small>${d}</div>`).join("")}</div>
+  <div class="box"><p>Cada día reclamas monedas. El día 7 ganas 30. Con 10 monedas desbloqueas un capítulo bloqueado.</p><br><button class="btn" id="claim" ${done?"disabled style='opacity:.5'":""}>${done?"Ya reclamaste hoy":"Reclamar monedas"}</button></div>`;
+ }
+ if(tab=="vip"){
+  h=`<h2>ManhwaPrime VIP</h2><div class="box"><ul><li>Todos los capítulos desbloqueados</li><li>Sin anuncios</li><li>Lectura anticipada de nuevos capítulos</li></ul>
+  <button class="btn" id="vip">${st.vip?"Cancelar prueba VIP":"Probar 7 días gratis"}</button><p style="color:var(--mute);margin-top:10px;font-size:13px">Es una demostración: no hay cobros ni pagos reales.</p></div>`;
+ }
+ $("#main").innerHTML=h;
+}
+function locked(s,n){return n>3&&!st.vip&&!st.open.includes(s.id+"-"+n)}
+function detail(id){
+ const s=S.find(x=>x.id==id),fav=st.fav.includes(id),last=st.seen[id]||0;
+ let c="";for(let n=s.n;n>=1;n--){if(s.n-n>11)break;c+=`<button class="ch" data-c="${n}"><span>Capítulo ${n}${n==last?" · último leído":""}</span><em class="${locked(s,n)?"lk":""}">${locked(s,n)?"10 monedas":"Gratis"}</em></button>`}
+ const sh=$("#sheet");sh.hidden=false;sh.dataset.id=id;
+ sh.innerHTML=`<div class="top"><button id="back">‹ Volver</button><span class="pill">${s.g}</span></div>
+ <div class="det"><div class="cover" style="background:${cov(s)}"></div><div><h1>${s.t}</h1><p>${s.a}<br>★ ${s.r} · ${s.n} capítulos</p></div></div>
+ <p style="padding:4px 16px;color:var(--mute)">${s.d}</p>
+ <div class="acts"><button class="btn" data-c="${last||1}">${last?"Seguir leyendo":"Empezar a leer"}</button><button class="btn ghost" id="fav">${fav?"Guardado":"Guardar"}</button></div>${c}`;
+ sh.scrollTop=0;
+}
+function read(id,n){
+ const s=S.find(x=>x.id==id);
+ if(locked(s,n)){
+  if(st.coins<10){toast("Te faltan monedas. Reclama el check-in o prueba VIP.");return}
+  st.coins-=10;st.open.push(id+"-"+n);save();head();toast("Capítulo desbloqueado")
+ }
+ st.seen[id]=n;save();
+ const sh=$("#sheet");sh.hidden=false;sh.dataset.id=id;sh.dataset.rd="1";
+ const hu=[0,40,90,150,200,320];let p="";
+ for(let i=0;i<6;i++)p+=`<div class="panel" style="background:linear-gradient(${170+i*25}deg,${s.c[i%2]},${s.c[(i+1)%2]});filter:hue-rotate(${hu[i]-hu[i]*.6}deg)">Panel ${i+1}<i>${s.t}, capítulo ${n}</i></div>`;
+ sh.innerHTML=`<div class="top"><button id="back">‹ Capítulos</button><b>Capítulo ${n}</b></div>${p}
+ <div class="acts">${n<s.n?`<button class="btn" data-next="${n+1}">Siguiente capítulo</button>`:`<span class="pill">Estás al día</span>`}</div>`;
+ sh.scrollTop=0;
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button,.hero,.s");if(!b)return;
+ const sh=$("#sheet"),id=sh.dataset.id;
+ if(b.dataset.t){tab=b.dataset.t;view();scrollTo(0,0)}
+ else if(b.dataset.g){genre=b.dataset.g;view()}
+ else if(b.dataset.s&&sh.hidden)detail(b.dataset.s);
+ else if(b.dataset.c!==undefined)read(id,+b.dataset.c);
+ else if(b.dataset.next)read(id,+b.dataset.next);
+ else if(b.id=="back"){if(sh.dataset.rd){sh.dataset.rd="";detail(id)}else{sh.hidden=true;sh.dataset.id="";view()}}
+ else if(b.id=="fav"){const i=st.fav.indexOf(+id);i<0?st.fav.push(+id):st.fav.splice(i,1);save();detail(id)}
+ else if(b.id=="claim"){
+  const n=st.ci.n>=7?1:st.ci.n+1;st.ci.n=n;st.ci.last=today();const g=n==7?30:5;st.coins+=g;save();view();toast("+"+g+" monedas")}
+ else if(b.id=="vip"){st.vip=!st.vip;save();view();toast(st.vip?"VIP activado":"VIP cancelado")}
+});
+document.addEventListener("input",e=>{if(e.target.id=="q"){q=e.target.value;const p=e.target.selectionStart;view();const i=$("#q");i.focus();i.setSelectionRange(p,p)}});
+$("#sheet").addEventListener("scroll",e=>{const s=e.target;if(s.dataset.rd){$("#bar").style.width=(s.scrollTop/Math.max(1,s.scrollHeight-s.clientHeight)*100)+"%"}else $("#bar").style.width="0"});
+view();
+</script>
+</body>
+</html>
